@@ -1,0 +1,20 @@
+{% extends "chamados/base.html" %}
+{% block conteudo %}
+<h2>#{{ chamado.pk }} - {{ chamado.titulo }}</h2>
+<p><strong>Solicitante:</strong> {{ chamado.solicitante }}</p>
+<p><strong>Responsável:</strong> {{ chamado.responsavel|default:"—" }}</p>
+<p><strong>Prioridade:</strong> {{ chamado.prioridade }} | <strong>Status:</strong> {{ chamado.status }}</p>
+<p>{{ chamado.descricao }}</p>
+<p><small>Criado em {{ chamado.criado_em }} · Atualizado em {{ chamado.atualizado_em }}</small></p>
+<form method="post">
+  {% csrf_token %}
+  <label for="status">Mudar status:</label>
+  <select name="status" id="status">
+    <option value="Aberto" {% if chamado.status == "Aberto" %}selected{% endif %}>Aberto</option>
+    <option value="Em Andamento" {% if chamado.status == "Em Andamento" %}selected{% endif %}>Em Andamento</option>
+    <option value="Concluído" {% if chamado.status == "Concluído" %}selected{% endif %}>Concluído</option>
+    <option value="Cancelado" {% if chamado.status == "Cancelado" %}selected{% endif %}>Cancelado</option>
+  </select>
+  <button type="submit">Salvar</button>
+</form>
+{% endblock %}

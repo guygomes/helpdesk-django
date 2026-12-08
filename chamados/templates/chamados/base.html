@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <title>Help Desk</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem auto; max-with: 880px; padding: 0 1rem; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: .5rem; text-align: left; }
+        form div { margin-bottom: .8rem; }
+        input, select, textarea { padding: .4rem; width: 100%; max-width: 480px; }
+        buttom { padding: .5rem 1rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <head>
+       <h1><a href="{% url 'lista' %}">Help Desk</a></h1>
+       <p><a href= "{% url 'novo' %}">Abrir novo chamado</a></p>
+     </head>
+     {% block conteudo %}{% endblock %}
+</body>
+</hmtl>

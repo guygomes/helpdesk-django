@@ -1,0 +1,22 @@
+{% extends "chamados/base.html" %}
+{% block conteudo %}
+<h2>Chamados</h2>
+<form method=""get">
+    <input type="text" name="q" value="{{busca}}" placeholder="Buscar por título..."
+    <button type="submit">Buscar</button>
+</form>
+<table>
+    <tr><th>#</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Status</th></tr>
+    {% for c in chamados %}
+    <tr>
+      <td>{{ c.pk }}</td>
+      <td><a href="{% url 'detalhe' c.pk %}">{{ c.titulo }}</a></td>
+      <td>{{ c.solicitante }}</td>
+      <td>{{ c.prioridade }}</td>
+      <td>{{ c.status }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Nenhum chamado encontrado.</td></tr>
+    {% endfor %}    
+</table>
+{% endblock %}

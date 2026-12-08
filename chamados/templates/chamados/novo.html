@@ -1,0 +1,9 @@
+{% extends "chamados/base.html" %}
+{% block conteudo %}
+<h2>Abrir chamado</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Salvar chamado</button>
+</form>
+{% endblock %}
