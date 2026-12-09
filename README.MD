@@ -8,8 +8,8 @@ Sistema de chamados de help desk feito com Python e Django, criado como projeto 
 
 ### Painel de chamados com comentários
 
-docs/prints/detalhes.png.
+<img src = "docs/prints/detalhes.png">
 
 ### Login
 
-docs/prints/login.png.
+<img src = "docs/prints/login.png">
