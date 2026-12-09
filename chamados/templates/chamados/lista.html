@@ -1,22 +1,169 @@
 {% extends "chamados/base.html" %}
 {% block conteudo %}
-<h2>Chamados</h2>
-<form method=""get">
-    <input type="text" name="q" value="{{busca}}" placeholder="Buscar por título..."
-    <button type="submit">Buscar</button>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Chamados</h2>
+  <div>
+    <a class="btn btn-info" href="{% url 'novo' %}">Abrir novo chamado</a>
+    <a class="btn btn-outline-success ms-2" href="{% url 'exportar_csv' %}">Exportar CSV</a>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <h3>{{ total }}</h3><small>Total</small>
+  </div></div></div>
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <h3>{{ abertos }}</h3><small>Abertos</small>
+  </div></div></div>
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <h3>{{ em_andamento }}</h3><small>Em Andamento</small>
+  </div></div></div>
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <h3>{{ concluidos }}</h3><small>Concluídos</small>
+  </div></div></div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar por título...">
+  </div>
+
+  <div class="col-md-3">
+    <select name="status" class="form-select">
+      <option value="">Todos os status</option>
+      <option value="Aberto" {% if status_selecionado == "Aberto" %}selected{% endif %}>Aberto</option>
+      <option value="Em Andamento" {% if status_selecionado == "Em Andamento" %}selected{% endif %}>Em Andamento</option>
+      <option value="Concluído" {% if status_selecionado == "Concluído" %}selected{% endif %}>Concluído</option>
+      <option value="Cancelado" {% if status_selecionado == "Cancelado" %}selected{% endif %}>Cancelado</option>
+    </select>
+  </div>
+
+  <div class="col-md-2">
+    <select name="prioridade" class="form-select">
+      <option value="">Prioridades</option>
+      <option value="Baixa" {% if prioridade_selecionada == "Baixa" %}selected{% endif %}>Baixa</option>
+      <option value="Média" {% if prioridade_selecionada == "Média" %}selected{% endif %}>Média</option>
+      <option value="Alta" {% if prioridade_selecionada == "Alta" %}selected{% endif %}>Alta</option>
+      <option value="Crítica" {% if prioridade_selecionada == "Crítica" %}selected{% endif %}>Crítica</option>
+    </select>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+  </div>
+
+  <div class="row mb-3">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h5>Chamados por status</h5>
+      <div style="height: 220px;">
+  <canvas id="grafico-status" data-values="{{ grafico_status|safe }}"></canvas>
+</div>
+    </div></div>
+  </div>
+  
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h5>Chamados por prioridade</h5>
+      <div style="height: 220px;">
+  <canvas id="grafico-prioridade" data-values="{{ grafico_prioridade|safe }}"></canvas>
+</div>
+    </div></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const graficoStatus = document.getElementById("grafico-status");
+const graficoPrioridade = document.getElementById("grafico-prioridade");
+
+new Chart(graficoStatus, {
+  type: "doughnut",
+  data: {
+    labels: ["Aberto", "Em Andamento", "Concluído", "Cancelado"],
+    datasets: [{ data: JSON.parse(graficoStatus.dataset.values), backgroundColor: ["#0d6efd", "#ffc107", "#198754", "#6c757d"] }]
+  },
+  options: { maintainAspectRatio: false }
+});
+new Chart(graficoPrioridade, {
+  type: "bar",
+  data: {
+    labels: ["Baixa", "Média", "Alta", "Crítica"],
+    datasets: [{ label: "Chamados", data: JSON.parse(graficoPrioridade.dataset.values), backgroundColor: ["#6c757d", "#ffc107", "#fd7e14", "#dc3545"] }]
+  },
+  options: {
+    maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+</script>
 </form>
-<table>
-    <tr><th>#</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Status</th></tr>
-    {% for c in chamados %}
-    <tr>
-      <td>{{ c.pk }}</td>
-      <td><a href="{% url 'detalhe' c.pk %}">{{ c.titulo }}</a></td>
-      <td>{{ c.solicitante }}</td>
-      <td>{{ c.prioridade }}</td>
-      <td>{{ c.status }}</td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="5">Nenhum chamado encontrado.</td></tr>
-    {% endfor %}    
-</table>
+
+<div class="card">
+  <table class="table table-striped table-hover mb-0">
+    <thead>
+      <tr><th>#</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Status</th><th>Prazo</th></tr>
+    </thead>
+    <tbody>
+      {% for c in chamados %}
+      <tr>
+        <td>{{ c.pk }}</td>
+        <td><a href="{% url 'detalhe' c.pk %}">{{ c.titulo }}</a></td>
+        <td>{{ c.solicitante }}</td>
+        <td>
+          {% if c.prioridade == "Crítica" or c.prioridade == "Alta" %}
+            <span class="badge bg-danger">{{ c.prioridade }}</span>
+          {% elif c.prioridade == "Média" %}
+            <span class="badge bg-warning text-dark">{{ c.prioridade }}</span>
+          {% else %}
+            <span class="badge bg-secondary">{{ c.prioridade }}</span>
+          {% endif %}
+        </td>
+
+        <td>
+          {% if c.status == "Aberto" %}
+            <span class="badge bg-primary">{{ c.status }}</span>
+          {% elif c.status == "Em Andamento" %}
+            <span class="badge bg-warning text-dark">{{ c.status }}</span>
+          {% elif c.status == "Concluído" %}
+            <span class="badge bg-success">{{ c.status }}</span>
+          {% else %}
+            <span class="badge bg-secondary">{{ c.status }}</span>
+          {% endif %}
+        </td>
+
+        <td>
+          {{ c.prazo|date:"d/m/Y H:i" }}
+          {% if c.atrasado %}
+            <span class="badge bg-danger">Atrasado</span>
+          {% endif %}
+        </td>
+       </tr>
+
+      {% empty %}
+      <tr><td colspan="6">Nenhum chamado encontrado.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pagina.has_other_pages %}
+<nav class="mt-3">
+  <ul class="pagination justify-content-center">
+    {% if pagina.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?pagina={{ pagina.previous_page_number }}&q={{ busca }}&status={{ status_selecionado }}&prioridade={{ prioridade_selecionada }}">Anterior</a>
+      </li>
+    {% endif %}
+    <li class="page-item disabled">
+      <span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    </li>
+    {% if pagina.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?pagina={{ pagina.next_page_number }}&q={{ busca }}&status={{ status_selecionado }}&prioridade={{ prioridade_selecionada }}">Próxima</a>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
 {% endblock %}

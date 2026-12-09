@@ -1,20 +1,59 @@
 {% extends "chamados/base.html" %}
 {% block conteudo %}
+
 <h2>#{{ chamado.pk }} - {{ chamado.titulo }}</h2>
 <p><strong>Solicitante:</strong> {{ chamado.solicitante }}</p>
 <p><strong>Responsável:</strong> {{ chamado.responsavel|default:"—" }}</p>
 <p><strong>Prioridade:</strong> {{ chamado.prioridade }} | <strong>Status:</strong> {{ chamado.status }}</p>
 <p>{{ chamado.descricao }}</p>
 <p><small>Criado em {{ chamado.criado_em }} · Atualizado em {{ chamado.atualizado_em }}</small></p>
+<p><strong>Prazo (SLA):</strong> {{ chamado.prazo|date:"d/m/Y H:i" }}
+  {% if chamado.atrasado %}
+    <span class="badge bg-danger">Atrasado</span>
+  {% endif %}
+  {% if chamado.anexo %}
+  <p><strong>Anexo:</strong>
+    <a href="{{ chamado.anexo.url }}" target="_blank">Abrir arquivo</a>
+  </p>
+{% endif %}
+</p>
+
 <form method="post">
   {% csrf_token %}
   <label for="status">Mudar status:</label>
-  <select name="status" id="status">
+  <select name="status" id="status" class="form-select">
     <option value="Aberto" {% if chamado.status == "Aberto" %}selected{% endif %}>Aberto</option>
     <option value="Em Andamento" {% if chamado.status == "Em Andamento" %}selected{% endif %}>Em Andamento</option>
     <option value="Concluído" {% if chamado.status == "Concluído" %}selected{% endif %}>Concluído</option>
     <option value="Cancelado" {% if chamado.status == "Cancelado" %}selected{% endif %}>Cancelado</option>
   </select>
-  <button type="submit">Salvar</button>
 </form>
+
+<div class="mt-3 d-flex gap-2">
+  <button type="submit" class="btn btn-primary">Salvar</button>
+  <a href="{% url 'editar' chamado.pk %}" class="btn btn-outline-primary">Editar</a>
+  <a href="{% url 'excluir' chamado.pk %}" class="btn btn-outline-danger">Excluir</a>
+</div>
+
+<hr>
+<h3>Comentários</h3>
+{% for comentario in chamado.comentarios.all %}
+  <div class="card mb-2">
+    <div class="card-body">
+      <p class="mb-1">{{ comentario.texto }}</p>
+      <small class="text-muted">{{ comentario.autor.username }} · {{ comentario.criado_em }}</small>
+    </div>
+  </div>
+
+{% empty %}
+  <p class="text-muted">Nenhum comentário ainda.</p>
+{% endfor %}
+
+<form method="post" class="mt-3">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="comentar">
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Comentar</button>
+</form>
+
 {% endblock %}

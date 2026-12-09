@@ -1,9 +1,14 @@
 {% extends "chamados/base.html" %}
 {% block conteudo %}
-<h2>Abrir chamado</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Salvar chamado</button>
-</form>
+<div class="card">
+  <div class="card-body">
+    <h2 class="card-title mb-3">Abrir chamado</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Salvar chamado</button>
+      <a href="{% url 'lista' %}" class="btn btn-outline-secondary">Voltar</a>
+    </form>
+  </div>
+</div>
 {% endblock %}

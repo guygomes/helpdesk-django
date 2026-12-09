@@ -1,0 +1,59 @@
+{% extends "chamados/base.html" %}
+{% block conteudo %}
+<div class="card mx-auto" style="max-width: 480px;">
+  <div class="card-body">
+    <h2 class="card-title mb-3">Criar conta na NexaHelp</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% for campo in form %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text %}
+      <div class="form-text">{{ campo.help_text }}</div>
+    {% endif %}
+    {% for erro in campo.errors %}
+      <div class="text-danger small">{{ erro }}</div>
+    {% endfor %}
+  </div>
+{% endfor %}
+<div class="mb-3">
+  <div class="progress" style="height: 8px;">
+    <div id="forca-senha" class="progress-bar bg-danger" style="width: 0%;"></div>
+  </div>
+  <small id="texto-forca" class="text-muted">Digite uma senha</small>
+</div>
+      <button type="submit" class="btn btn-primary w-100">Cadastrar</button>
+    </form>
+    <p class="mt-3">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
+  </div>
+</div>
+<script>
+const campoSenha = document.getElementById("id_password1");
+const barra = document.getElementById("forca-senha");
+const texto = document.getElementById("texto-forca");
+
+campoSenha.addEventListener("input", function () {
+  const senha = campoSenha.value;
+  let pontos = 0;
+  if (senha.length >= 8) pontos++;
+  if (/[A-Z]/.test(senha)) pontos++;
+  if (/[a-z]/.test(senha)) pontos++;
+  if (/[0-9]/.test(senha)) pontos++;
+  if (/[^A-Za-z0-9]/.test(senha)) pontos++;
+
+  const niveis = [
+    { largura: "0%", classe: "bg-danger", rotulo: "Digite uma senha" },
+    { largura: "20%", classe: "bg-danger", rotulo: "Senha fraca" },
+    { largura: "40%", classe: "bg-danger", rotulo: "Senha fraca" },
+    { largura: "60%", classe: "bg-warning", rotulo: "Senha média" },
+    { largura: "80%", classe: "bg-info", rotulo: "Senha boa" },
+    { largura: "100%", classe: "bg-success", rotulo: "Senha forte" },
+  ];
+  const nivel = niveis[pontos];
+  barra.style.width = nivel.largura;
+  barra.className = "progress-bar " + nivel.classe;
+  texto.textContent = nivel.rotulo;
+});
+</script>
+{% endblock %}
