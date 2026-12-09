@@ -13,4 +13,4 @@ Sistema de chamados de help desk feito com Python e Django, criado como projeto 
 ### Login
 
 <img src = "docs/prints/login.png">
-<img src = "docs/prints/casdastro.png">
+<img src = "docs/prints/cadastro.png">
