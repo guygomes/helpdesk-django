@@ -4,7 +4,7 @@ Sistema de chamados de help desk feito com Python e Django, criado como projeto 
 
 ## Início
 
-docs/prints/lista.png.
+<img src = "docs/prints/lista.png">
 
 ### Painel de chamados com comentários
 
