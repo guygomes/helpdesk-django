@@ -53,7 +53,7 @@ def lista_chamados(request):
 @login_required
 def novo_chamado(request):
     if request.method == 'POST':
-        form = ChamadoForm(request.POST, request.FILES, instance=chamado)
+        form = ChamadoForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             messages.success(request, "Chamado criado com sucesso.")

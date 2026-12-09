@@ -27,13 +27,12 @@
     <option value="Concluído" {% if chamado.status == "Concluído" %}selected{% endif %}>Concluído</option>
     <option value="Cancelado" {% if chamado.status == "Cancelado" %}selected{% endif %}>Cancelado</option>
   </select>
+  <div class="mt-3 d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a href="{% url 'editar' chamado.pk %}" class="btn btn-outline-primary">Editar</a>
+    <a href="{% url 'excluir' chamado.pk %}" class="btn btn-outline-danger">Excluir</a>
+  </div>
 </form>
-
-<div class="mt-3 d-flex gap-2">
-  <button type="submit" class="btn btn-primary">Salvar</button>
-  <a href="{% url 'editar' chamado.pk %}" class="btn btn-outline-primary">Editar</a>
-  <a href="{% url 'excluir' chamado.pk %}" class="btn btn-outline-danger">Excluir</a>
-</div>
 
 <hr>
 <h3>Comentários</h3>
